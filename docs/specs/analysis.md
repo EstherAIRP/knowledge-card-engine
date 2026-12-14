@@ -10,7 +10,7 @@
 
 | `analysis_version` | 綁定 | 用途 |
 | --- | --- | --- |
-| `1` | `source_identity + evidence_digest` | 來源供應者專屬直接 CLI 與 Threads Remote Ingest 使用的已接受來源分析。 |
+| `1` | `source_identity + evidence_digest` | 各正式來源供應者使用已接受來源證據的基本分析（含 Remote Ingest）。 |
 | `2` | `source_identity + source_evidence_digest + analysis_evidence_digest` | 需要獨立研究證據包的研究型分析契約。 |
 
 `analysis_version: 1` 與 `2` 的摘要值欄位不可混用。版本 1 不接受 `research`、`source_evidence_digest` 或 `analysis_evidence_digest`；版本 2 不使用 `evidence_digest`。
@@ -237,7 +237,7 @@ GitHub 研究的下列覆蓋維度不能用 `not_applicable` 直接略過：
 
 - `analysis_version: 1` 不得傳入分析證據包。
 - GitHub `analysis_version: 2` 必須同時傳入與已接受來源綁定、且已驗證的分析證據包。
-- Threads 目前沒有研究證據包契約，因此正式寫入器只接受版本 1 分析。
+- Threads 與公開 HTML 網頁目前沒有研究證據包契約，因此正式寫入器只接受版本 1 分析。
 
 寫入器會重新驗證分析版本、來源摘要值與必要的研究摘要值，再依 Knowledge Card 所有權與集合規則建立或更新 Card。GitHub 版本 2 成功寫入時，Card、已接受來源狀態與研究追溯狀態必須在同一交易中推進；任一驗證或檔案替換失敗，都不能留下部分更新。
 
