@@ -383,6 +383,16 @@ state/ingestion/analysis.json
 }
 ```
 
+或（公開 HTML 網頁）：
+
+```json
+{
+  "schema_version": 1,
+  "provider": "generic",
+  "source_url": "https://example.org/article"
+}
+```
+
 當執行器已具備可產生分析的最終證據時，結果會額外回傳暫存的 `analysis_handoff` 提示：
 
 ~~~json
@@ -398,7 +408,7 @@ state/ingestion/analysis.json
 }
 ~~~
 
-這個物件只存在於執行器結果／日誌，不是新的 Workspace 狀態，也不會提交到 `main`。GitHub 在第一輪或第二輪證據包形成後，`input_paths` 包含已接受證據與目前的 `research-evidence.json`；Threads 已接受證據完成後只包含 `evidence.json`。新的 Agent 工作階段應直接依這些目前交接檔案重新讀取，不依賴前一段對話或舊摘要。
+這個物件只存在於執行器結果／日誌，不是新的 Workspace 狀態，也不會提交到 `main`。GitHub 在第一輪或第二輪證據包形成後，`input_paths` 包含已接受證據與目前的 `research-evidence.json`；Threads 與公開 HTML 網頁已接受證據完成後只包含 `evidence.json`。新的 Agent 工作階段應直接依這些目前交接檔案重新讀取，不依賴前一段對話或舊摘要。
 
 若 GitHub 又完成一輪研究擴充，新的結果會帶新的 `analysis_evidence_digest`；任何綁定舊摘要值的 `analysis.json` 都會由正式分析驗證拒絕。
 
@@ -426,6 +436,12 @@ Threads 保留既有依來源供應者分流的流程：
 
 Threads 不使用 GitHub 研究計畫／證據包，也不因 GitHub 的研究品質規則被迫補寫來源沒有的技術細節。
 
+### 公開 HTML 網頁交接
+
+1. Agent 提交 `provider: generic` 的 `request.json`，保留原始來源 URL；執行器負責正規化、安全擷取與來源證據驗證。
+2. 成功後執行器寫入 `evidence.json`，回傳 `stage: prepared`、`waiting_for: analysis` 與 `analysis_handoff`。Agent 重新讀取本輪已接受的標題與正文，依分析契約提交綁定 `source_identity` 與 `evidence_digest` 的 `analysis_version: 1` 分析。
+3. 執行器重新驗證證據與分析，交由正式 Workspace 寫入器產生或更新 Card 及精簡網頁來源狀態；成功後回傳 `stage: applied` 並移除交接檔。公開網頁不使用 Threads 語意判定或 GitHub 研究交接檔，也不接受版本 2 分析。
+
 ### 執行器持久化守門
 
 可重用工作流程只在交接實際產生倉庫變更時提交；`waiting-*` 階段不建立空提交。Agent 提交本身也受版本鏈結守門：初始提交只能改 `request.json`；後續判定、研究計畫或分析提交的最新提交仍只能改目前單一輸入檔。Agent 可用多個連續提交修正同一輸入檔，但從最近一次執行器管理的交接提交至目前提交之間，每一筆提交都只能改該階段的同一輸入檔。執行器逐一核對提交變更，避免中途竄改執行器管理的已接受／研究證據；若沒有先前的執行器交接提交則拒絕。
@@ -441,6 +457,6 @@ Threads 不使用 GitHub 研究計畫／證據包，也不因 GitHub 的研究�
 
 ## 操作入口
 
-GitHub、Threads 與 Remote Ingest 都必須使用 Engine 提供的正式收錄入口，不得以手工寫檔取代來源驗證、分析綁定與 Workspace 寫入器。
+GitHub、Threads 與公開 HTML 網頁都必須使用 Engine 提供的正式收錄入口，不得以手工寫檔取代來源驗證、分析綁定與 Workspace 寫入器。
 
 實際 CLI 指令、參數與 Remote Ingest 執行方式集中在 [開發與驗證指南](../guides/development.md)。本契約只定義來源識別、已接受證據、受控擷取、交接守門與正式寫入前置條件。

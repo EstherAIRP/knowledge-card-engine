@@ -11,7 +11,7 @@ Knowledge Card Engine 保存可公開重用的程式、Schema、驗證器與共�
 | `apps/web` | 私人 Knowledge Card 的瀏覽、搜尋與圖譜介面；私人資料只在授權完成後由 API 載入。 |
 | `apps/server` | GitHub App 登入、工作階段、Workspace 資格驗證，以及私人 Card／搜尋／圖譜／發布 API。 |
 | `packages/core` | Knowledge Card 與分類體系解析、Schema 驗證、所有權、正文契約、集合唯一性與穩定路徑。 |
-| `packages/ingestion` | 來源網址正規化、來源識別、GitHub／Threads 已接受證據，以及受控的來源資料擷取。 |
+| `packages/ingestion` | 來源網址正規化、來源識別、GitHub、Threads 與公開 HTML 網頁已接受證據，以及受控的來源資料擷取。 |
 | `packages/analysis` | 分析結果、研究計畫、分析證據包、結構化研究報告與證據綁定。 |
 | `packages/graph` | 搜尋、向量、Card 關聯、Concept 與圖譜等生成資料。 |
 | `packages/workspace` | Workspace 載入、Engine 版本鎖定，以及經驗證的 Card 與狀態寫入。 |
